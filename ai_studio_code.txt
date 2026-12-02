@@ -1,0 +1,91 @@
+import { useEffect, useState } from 'react';
+import Navbar from './components/Navbar';
+import Sidebar from './components/Sidebar';
+import Footer from './components/Footer';
+import PhotoLightbox from './components/PhotoLightbox';
+import HomePage from './pages/HomePage';
+import AboutPage from './pages/AboutPage';
+import PersonalNarrativePage from './pages/PersonalNarrativePage';
+import AutobiographyPage from './pages/AutobiographyPage';
+import BiographyPage from './pages/BiographyPage';
+import TraveloguePage from './pages/TraveloguePage';
+import SearchResultsPage from './pages/SearchResultsPage';
+import { NAV_ITEMS } from './data/blogContent';
+
+const VALID_PAGES = new Set(NAV_ITEMS.map((item) => item.id));
+
+function getInitialPage() {
+  const hash = window.location.hash.replace('#', '');
+  return VALID_PAGES.has(hash) ? hash : 'home';
+}
+
+export default function App() {
+  const [activePage, setActivePage] = useState(getInitialPage);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [showSearchPage, setShowSearchPage] = useState(false);
+  const [lightboxPhoto, setLightboxPhoto] = useState(null);
+
+  useEffect(() => {
+    const onHashChange = () => {
+      const hash = window.location.hash.replace('#', '');
+      if (VALID_PAGES.has(hash)) {
+        setActivePage(hash);
+        setShowSearchPage(false);
+      }
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
+  const handleNavigate = (pageId) => {
+    setActivePage(pageId);
+    setShowSearchPage(false);
+    window.location.hash = pageId;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleSubmitSearch = () => {
+    setShowSearchPage(true);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleClearSearch = () => {
+    setSearchQuery('');
+    setShowSearchPage(false);
+    handleNavigate('home');
+  };
+
+  const renderPage = () => {
+    if (showSearchPage) {
+      return (
+        <SearchResultsPage
+          query={searchQuery}
+          onClearSearch={handleClearSearch}
+          onNavigate={handleNavigate}
+        />
+      );
+    }
+
+    switch (activePage) {
+      case 'about':
+        return (
+          <AboutPage
+            onNavigate={handleNavigate}
+            onOpenPhoto={setLightboxPhoto}
+          />
+        );
+      case 'personal-narrative':
+        return (
+          <PersonalNarrativePage
+            onNavigate={handleNavigate}
+            onOpenPhoto={setLightboxPhoto}
+          />
+        );
+      case 'autobiography':
+        return (
+          <AutobiographyPage
+            onNavigate={handleNavigate}
+            onOpenPhoto={setLightboxPhoto}
+          />
+        );
+      
